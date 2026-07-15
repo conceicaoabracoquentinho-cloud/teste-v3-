@@ -131,21 +131,31 @@ export function Dashboard({ onNavigate }: Props) {
     setProgressDone(false);
     setProgressOpen(true);
 
-    const result: UpdateIntegrationsResult = await updateAllIntegrations();
+    try {
+      const result: UpdateIntegrationsResult = await updateAllIntegrations();
 
-    setProgressSteps([
-      { id: 'bling', label: 'Bling (ERP)', status: result.bling.success ? 'success' : 'error', detail: result.bling.error },
-      { id: 'ml', label: 'Mercado Livre', status: result.mercadolivre.success ? 'success' : 'error', detail: result.mercadolivre.error },
-      { id: 'shopee', label: 'Shopee', status: result.shopee.success ? 'success' : 'error', detail: result.shopee.error },
-    ]);
-    const secs = (result.totalDurationMs / 1000).toFixed(1);
-    setProgressSummary([
-      `Atualização concluída. Tempo total: ${secs}s\n`,
-      `Bling ${result.bling.success ? '✔' : `✘ (${result.bling.error ?? 'erro'})`}`,
-      `Mercado Livre ${result.mercadolivre.success ? '✔' : `✘ (${result.mercadolivre.error ?? 'erro'})`}`,
-      `Shopee ${result.shopee.success ? '✔' : `✘ (${result.shopee.error ?? 'erro'})`}`,
-    ].join('\n'));
-    setProgressDone(true);
+      setProgressSteps([
+        { id: 'bling', label: 'Bling (ERP)', status: result.bling.success ? 'success' : 'error', detail: result.bling.error },
+        { id: 'ml', label: 'Mercado Livre', status: result.mercadolivre.success ? 'success' : 'error', detail: result.mercadolivre.error },
+        { id: 'shopee', label: 'Shopee', status: result.shopee.success ? 'success' : 'error', detail: result.shopee.error },
+      ]);
+      const secs = (result.totalDurationMs / 1000).toFixed(1);
+      setProgressSummary([
+        `Atualização concluída. Tempo total: ${secs}s\n`,
+        `Bling ${result.bling.success ? '✔' : `✘ (${result.bling.error ?? 'erro'})`}`,
+        `Mercado Livre ${result.mercadolivre.success ? '✔' : `✘ (${result.mercadolivre.error ?? 'erro'})`}`,
+        `Shopee ${result.shopee.success ? '✔' : `✘ (${result.shopee.error ?? 'erro'})`}`,
+      ].join('\n'));
+    } catch (err) {
+      setProgressSteps([
+        { id: 'bling', label: 'Bling (ERP)', status: 'error', detail: err instanceof Error ? err.message : 'Erro' },
+        { id: 'ml', label: 'Mercado Livre', status: 'error' },
+        { id: 'shopee', label: 'Shopee', status: 'error' },
+      ]);
+      setProgressSummary(`Falha ao atualizar integrações: ${err instanceof Error ? err.message : 'erro desconhecido'}`);
+    } finally {
+      setProgressDone(true);
+    }
     loadData();
   }
 
@@ -262,7 +272,7 @@ export function Dashboard({ onNavigate }: Props) {
           <div className="mt-3 p-4 bg-white border border-gray-200 rounded-xl">
             <ul className="space-y-1">
               {(detailCard === 'cio' ? cioIndex : detailCard === 'financeira' ? financialHealth : detailCard === 'operacional' ? operationalHealth : commercialHealth)
-                .reasons.map((r, i) => (
+                ?.reasons?.map((r, i) => (
                   <li key={i} className="text-sm text-gray-600 flex gap-2"><span className="text-gray-300">•</span>{r}</li>
                 ))}
             </ul>

@@ -62,18 +62,28 @@ export function Conciliation() {
     if (!canAutoFixType(d.divergence_type)) return;
     if (!window.confirm(`Confirma aplicar a correção?\n\n${d.product_name}\n${d.recommended_action}`)) return;
     setBusyId(d.id);
-    const res = await fixDivergence(d);
-    setBusyId(null);
-    if (!res.ok) { alert(res.error ?? 'Falha ao aplicar correção — item enviado para a fila de retentativa.'); }
+    try {
+      const res = await fixDivergence(d);
+      if (!res.ok) { alert(res.error ?? 'Falha ao aplicar correção — item enviado para a fila de retentativa.'); }
+    } catch (err) {
+      alert(err instanceof Error ? err.message : 'Falha ao aplicar correção.');
+    } finally {
+      setBusyId(null);
+    }
     await loadFromDb();
   }
 
   async function handleIgnore(d: Divergence) {
     if (!window.confirm(`Ignorar esta divergência?\n\n${d.product_name}\n\nEla sai da fila de pendências, mas nada é alterado no ERP nem no marketplace.`)) return;
     setBusyId(d.id);
-    const res = await ignoreDivergence(d);
-    setBusyId(null);
-    if (!res.ok) { alert(res.error ?? 'Falha ao ignorar.'); }
+    try {
+      const res = await ignoreDivergence(d);
+      if (!res.ok) { alert(res.error ?? 'Falha ao ignorar.'); }
+    } catch (err) {
+      alert(err instanceof Error ? err.message : 'Falha ao ignorar.');
+    } finally {
+      setBusyId(null);
+    }
     await loadFromDb();
   }
 
@@ -81,9 +91,15 @@ export function Conciliation() {
     setConfirmBulk(false);
     setBulkRunning(true);
     setBulkSummary(null);
-    const res = await reconcileAll();
-    setBulkRunning(false);
-    setBulkSummary(`${res.updated} corrigido(s) automaticamente · ${res.manualReview} exige(m) revisão manual · ${res.errors} erro(s)`);
+    try {
+      const res = await reconcileAll();
+      setBulkSummary(`${res.updated} corrigido(s) automaticamente · ${res.manualReview} exige(m) revisão manual · ${res.errors} erro(s)`);
+    } catch (err) {
+      setBulkSummary(null);
+      setError(err instanceof Error ? err.message : 'Falha ao conciliar em massa.');
+    } finally {
+      setBulkRunning(false);
+    }
     await loadFromDb();
   }
 

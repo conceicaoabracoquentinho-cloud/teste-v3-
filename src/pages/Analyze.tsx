@@ -36,8 +36,12 @@ export function Analyze({ onNavigate }: Props) {
       let orders: OrderMonitor[] = [];
       let divs: Divergence[] = [];
 
-      const divRes = await supabase.from('divergences').select('*').eq('resolved', false).eq('ignored', false);
-      divs = (divRes.data ?? []) as Divergence[];
+      try {
+        const divRes = await supabase.from('divergences').select('*').eq('resolved', false).eq('ignored', false);
+        divs = (divRes.data ?? []) as Divergence[];
+      } catch {
+        divs = [];
+      }
 
       try {
         [products, orders] = await Promise.all([getProductMonitorData(), getOrderMonitorData()]);

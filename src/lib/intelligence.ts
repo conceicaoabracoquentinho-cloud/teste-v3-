@@ -137,6 +137,7 @@ export interface RiskGroup {
 }
 
 export function buildRisks(diagnostics: Diagnostic[], _erpProducts: ErpProduct[]): RiskGroup[] {
+  void _erpProducts;
   const count = (cat: Diagnostic['categoria']) => diagnostics.filter((d) => d.categoria === cat).length;
   return [
     { categoria: 'Produtos vendendo com prejuízo', quantidade: count('Financeiro'), disponivel: true },

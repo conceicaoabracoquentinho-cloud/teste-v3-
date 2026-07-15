@@ -19,13 +19,17 @@ function App() {
 
   useEffect(() => {
     async function fetchCritical() {
-      const { count } = await supabase
-        .from('divergences')
-        .select('*', { count: 'exact', head: true })
-        .eq('priority', 'critical')
-        .eq('resolved', false)
-        .eq('ignored', false);
-      setCriticalCount(count ?? 0);
+      try {
+        const { count } = await supabase
+          .from('divergences')
+          .select('*', { count: 'exact', head: true })
+          .eq('priority', 'critical')
+          .eq('resolved', false)
+          .eq('ignored', false);
+        setCriticalCount(count ?? 0);
+      } catch {
+        setCriticalCount(0);
+      }
     }
     fetchCritical();
     const interval = setInterval(fetchCritical, 60000);
@@ -44,6 +48,7 @@ function App() {
       case 'analisar':    return <Analyze onNavigate={setPage} />;
       case 'integrar':    return <Integrate />;
       case 'administrar': return <Admin />;
+      default: return <Dashboard onNavigate={setPage} />;
     }
   }
 
